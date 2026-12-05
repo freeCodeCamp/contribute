@@ -37,7 +37,7 @@
     "@typescript-eslint/parser": "8.74.0",
     "cf": "1.0.0-beta.32",
     "eslint": "10.16.0",
-    "eslint-plugin-astro": "3.2.2",
+    "eslint-plugin-astro": "3.2.3",
     "pagefind": "1.6.0",
     "vite-plus": "catalog:",
     "wrangler": "4.162.0"
