@@ -35,7 +35,7 @@
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.11",
     "@typescript-eslint/parser": "8.74.0",
-    "cf": "1.0.0-beta.32",
+    "cf": "1.0.0-rc.6",
     "eslint": "10.16.0",
     "eslint-plugin-astro": "3.2.2",
     "pagefind": "1.6.0",
