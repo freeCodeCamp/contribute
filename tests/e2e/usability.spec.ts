@@ -51,8 +51,12 @@ const SLUGS = [
   'writing-style-guide'
 ];
 
+const site = '.cloudflare/output/v1/workers/default/assets';
+
 const routes = [
-  ...readFileSync('dist/sitemap-0.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)
+  ...readFileSync(`${site}/sitemap-0.xml`, 'utf8').matchAll(
+    /<loc>([^<]+)<\/loc>/g
+  )
 ].map(([, loc]) => new URL(loc).pathname);
 
 const openEverythingAndSettle = (page: Page) =>
@@ -408,7 +412,7 @@ test('surfaces have square corners', async ({ page }) => {
 });
 
 test('Lato has a matched fallback and two preloads', () => {
-  const html = readFileSync('dist/index.html', 'utf8');
+  const html = readFileSync(`${site}/index.html`, 'utf8');
   expect(html).toMatch(
     /font-family:"Lato-\w+ fallback: Arial"[^}]*size-adjust/
   );
@@ -585,7 +589,7 @@ test('every internal link and fragment resolves', async ({ request }) => {
 test('a link to a heading inside a tab opens that tab', async ({ page }) => {
   test.setTimeout(120_000);
   const tabbedRoutes = routes.filter(route => {
-    const file = `dist${route}index.html`;
+    const file = `${site}${route}index.html`;
     return readFileSync(file, 'utf8').includes('role="tabpanel"');
   });
   expect(tabbedRoutes.length).toBeGreaterThan(0);
@@ -758,7 +762,7 @@ test('a Markdown page starts with its title', async ({ request }) => {
 });
 
 test('the sitemap dates every page', () => {
-  const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
+  const sitemap = readFileSync(`${site}/sitemap-0.xml`, 'utf8');
   expect([...sitemap.matchAll(/<lastmod>[^<]+<\/lastmod>/g)]).toHaveLength(
     routes.length
   );

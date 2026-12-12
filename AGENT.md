@@ -57,7 +57,7 @@ src/
 └── styles/                  # globals.css, prose.css
 ```
 
-Cloudflare settings are in `cloudflare.config.ts`. `wrangler.config.ts` selects `./dist` for the Wrangler build backend. `pnpm build` runs Astro and writes Cloudflare Build Output to `.cloudflare/output/v0/`. Use `pnpm preview:built` for a local Workers preview without rebuilding. Bare `cf build` and `cf dev` detect Astro directly and bypass this packaging path. After building, `pnpm exec cf deploy --prebuilt --dry-run` validates deployment without uploading.
+Cloudflare settings are in `cloudflare.config.ts`. The project uses `cf` and the `@astrojs/cloudflare` adapter, not Wrangler. `pnpm develop` runs `cf dev`, which starts the Astro dev server. `pnpm build` runs the `prebuild` step, then `cf build`, which runs `astro build`; the adapter writes Cloudflare Build Output to `.cloudflare/output/v1/`, with the site in `.cloudflare/output/v1/workers/default/assets/`. The adapter prerenders in Node (`prerenderEnvironment: 'node'`) because Nimbus imports Node modules at build time; `imageService: 'compile'` and `session: false` keep Images and KV session bindings out of the Worker. Use `pnpm preview:built` (`astro preview`) for a local Workers preview without rebuilding. After building, `pnpm exec cf deploy --prebuilt --dry-run` validates deployment without uploading.
 
 ## Writing docs
 
@@ -165,8 +165,8 @@ End with `Summary: N errors, N warnings.`
 - **Routes** — `llms.txt.ts`, `robots.txt.ts`, `[...slug]/index.md.ts`, `og.png.ts`, `og/[...slug].ts` all exist.
 - **Registry hygiene** — every `src/components/ui/<slug>/` is either MDX-registered or imported in `src/`; transitive deps (`lib/cn.ts`, etc.) exist.
 - **AI surface** — `<AgentDirective />` renders in `BaseLayout.astro`; doc `<head>` has `<link rel="alternate" type="text/markdown" ...>`.
-- **Search** — `data-pagefind-body` is on the docs main wrapper; after a production build, `dist/pagefind/` exists with ≥1 indexed page.
-- **Cloudflare** — this site stays static. Check `worker.name`, `worker.compatibilityDate`, `worker.domains` and `worker.assets.notFoundHandling = "404-page"` in `cloudflare.config.ts`; `assetsDirectory = "./dist"` in `wrangler.config.ts`. After `pnpm build`, check `.cloudflare/output/v0/workers/default/worker.config.json` and its `assets/` directory. Keep `_headers`, `_redirects` and `404.html` in the packaged assets.
+- **Search** — `data-pagefind-body` is on the docs main wrapper; after a production build, `.cloudflare/output/v1/workers/default/assets/pagefind/` exists with ≥1 indexed page.
+- **Cloudflare** — this site stays static. Check `worker.name`, `worker.compatibilityDate`, `worker.domains` and `worker.assets.notFoundHandling = "404-page"` in `cloudflare.config.ts`, and the adapter options in `astro.config.ts`. After `pnpm build`, check that `.cloudflare/output/v1/workers/default/worker.config.json` adds only the `ASSETS` binding to those settings, and check its `assets/` directory. Keep `_headers`, `_redirects` and `404.html` in the packaged assets.
 
 ## Don't
 

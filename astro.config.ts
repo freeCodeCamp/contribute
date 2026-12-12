@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { AstroIntegration } from 'astro';
 import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
+import cloudflare from '@astrojs/cloudflare';
 import nimbus, {
   defineConfig as defineNimbusConfig
 } from '@cloudflare/nimbus-docs';
@@ -48,6 +49,11 @@ const nimbusConfig = defineNimbusConfig({
 
 export default defineConfig({
   output: 'static',
+  adapter: cloudflare({
+    prerenderEnvironment: 'node',
+    imageService: 'compile'
+  }),
+  session: false,
   trailingSlash: 'always',
   markdown: {
     shikiConfig: {
