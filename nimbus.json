@@ -1,6 +1,6 @@
 {
   "$schema": "https://nimbus-docs.com/schema/nimbus.json",
-  "lastReviewedNimbusVersion": "0.19.2",
+  "lastReviewedNimbusVersion": "0.20.2",
   "components": [
     {
       "slug": "cn",

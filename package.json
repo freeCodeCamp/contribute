@@ -5,9 +5,9 @@
   "private": true,
   "scripts": {
     "prepare": "node --input-type=module -e \"import { execFileSync as git } from 'node:child_process'; try { if (git('git', ['config', '--get', 'core.hooksPath'], { encoding: 'utf8' }).trim() === '.husky/_') git('git', ['config', '--unset', 'core.hooksPath']); } catch {}\" && vp config --no-agent",
-    "develop": "astro dev",
+    "develop": "cf dev",
     "prebuild": "node scripts/unshallow.mjs",
-    "build": "astro build && cf-wrangler build",
+    "build": "cf build",
     "preview": "pnpm build && pnpm preview:built",
     "format": "astro sync && vp lint --fix --deny-warnings . && eslint . --fix && vp fmt --write .",
     "lint": "astro sync && vp check --deny-warnings && eslint .",
@@ -15,11 +15,12 @@
     "test:e2e": "pnpm build && playwright test",
     "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; for (const path of ['.astro', '.nimbus', 'dist', '.cloudflare/output']) rmSync(path, { recursive: true, force: true });\"",
     "check:astro": "astro check",
-    "preview:built": "cf-wrangler dev --local"
+    "preview:built": "astro preview --ignore-lock"
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",
-    "@cloudflare/nimbus-docs": "0.19.2",
+    "@astrojs/cloudflare": "15.0.0-beta.6",
+    "@cloudflare/nimbus-docs": "0.20.2",
     "@iconify-json/ph": "1.2.2",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "4.3.5",
@@ -35,12 +36,11 @@
     "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
     "@typescript-eslint/parser": "8.74.0",
-    "cf": "1.0.0-beta.32",
+    "cf": "1.0.0-rc.7",
     "eslint": "10.16.0",
     "eslint-plugin-astro": "3.2.3",
     "pagefind": "1.6.0",
-    "vite-plus": "catalog:",
-    "wrangler": "4.162.0"
+    "vite-plus": "catalog:"
   },
   "packageManager": "pnpm@12.27.0",
   "engines": {
