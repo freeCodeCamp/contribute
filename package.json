@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",
-    "@cloudflare/nimbus-docs": "0.19.2",
+    "@cloudflare/nimbus-docs": "0.20.2",
     "@iconify-json/ph": "1.2.2",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "4.3.5",
