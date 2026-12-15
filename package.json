@@ -42,7 +42,7 @@
     "pagefind": "1.6.0",
     "vite-plus": "catalog:"
   },
-  "packageManager": "pnpm@12.27.0",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
     "node": "^26.13.0",
     "pnpm": "^12.17.0"
