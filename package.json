@@ -34,7 +34,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@typescript-eslint/parser": "8.75.0",
     "cf": "1.1.0",
     "eslint": "10.16.0",
