@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { smokeTest as test } from './preview';
 
 test.use({ viewport: { width: 1280, height: 900 } });
 
@@ -74,6 +75,33 @@ test('before a choice, the page follows the OS theme', async ({ page }) => {
   await page.goto('/faq/');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+});
+
+test('with storage denied, the theme choice lasts only until reload', async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Storage access denied', 'SecurityError');
+      }
+    });
+  });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/faq/');
+
+  const root = page.locator('html');
+  const button = page.locator('[data-nb-theme-toggle]:visible').first();
+  await expect(root).toHaveAttribute('data-mode', 'dark');
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+
+  await button.click();
+  await expect(root).toHaveCSS('color-scheme', 'light');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+
+  await page.reload();
+  await expect(root).toHaveAttribute('data-mode', 'dark');
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('a choice in another tab applies here', async ({ context, page }) => {

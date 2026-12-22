@@ -1,0 +1,251 @@
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+
+/* Semantic site tokens, dark overrides, and their Tailwind utility mapping. */
+
+/* ---- Light mode (default) ---- */
+:root {
+  color-scheme: light;
+
+  --nb-brand-navy: #0a0a23;
+  --nb-brand-gold: #ffbf00;
+  --nb-brand-gold-hover: #f1be32;
+  --nb-brand-gold-dark: #4d3800;
+  --nb-brand-blue-light: #99c9ff;
+  --nb-brand-blue-dark: #002ead;
+  --nb-brand-green-light: #acd157;
+  --nb-brand-green-dark: #00471b;
+  --nb-brand-red-light: #ffadad;
+  --nb-brand-red-dark: #850000;
+
+  /* Surfaces (paired with foregrounds for contrast) */
+  --nb-background: #ffffff;
+  --nb-foreground: var(--nb-brand-navy);
+
+  --nb-card: #ffffff;
+  --nb-card-foreground: var(--nb-foreground);
+
+  --nb-muted: #f5f6f7;
+  /* 4.5:1 or better on every light surface, inline code included. */
+  --nb-muted-foreground: #5a5a68;
+
+  --nb-accent: #dfdfe2;
+  --nb-accent-foreground: var(--nb-foreground);
+
+  /* Primary action / brand */
+  --nb-primary: var(--nb-brand-gold);
+  --nb-primary-foreground: var(--nb-brand-navy);
+  --nb-primary-hover: var(--nb-brand-gold-hover);
+
+  --nb-link: var(--nb-foreground);
+  --nb-brand: var(--nb-brand-blue-dark);
+  --nb-selection: rgb(0 46 173 / 0.3);
+
+  /* Borders / focus */
+  --nb-border: #d0d0d5;
+  --nb-border-strong: #858591;
+  --nb-selected: #d0d0d5;
+  --nb-tab-selected: #3b3b4f;
+  --nb-tab-selected-foreground: #f5f6f7;
+  --nb-pressed: rgb(10 10 35 / 0.2);
+  --nb-code-tint: #f5f6f7;
+  /* The guide's focus blue: 3:1 or better on both themes. */
+  --nb-ring: #198eee;
+
+  /* Status colors — paired (saturated for text/border + muted for bg) */
+  --nb-info: var(--nb-brand-blue-dark);
+  --nb-info-foreground: var(--nb-info);
+  --nb-info-muted: color-mix(
+    in srgb,
+    var(--nb-brand-blue-light) 35%,
+    var(--nb-background)
+  );
+
+  --nb-success: var(--nb-brand-green-dark);
+  --nb-success-foreground: var(--nb-success);
+  --nb-success-muted: color-mix(
+    in srgb,
+    var(--nb-brand-green-light) 28%,
+    var(--nb-background)
+  );
+
+  --nb-warning: var(--nb-brand-gold-dark);
+  --nb-warning-foreground: var(--nb-warning);
+  --nb-warning-muted: color-mix(
+    in srgb,
+    var(--nb-brand-gold) 24%,
+    var(--nb-background)
+  );
+
+  --nb-danger: var(--nb-brand-red-dark);
+  --nb-danger-foreground: var(--nb-danger);
+  --nb-danger-muted: color-mix(
+    in srgb,
+    var(--nb-brand-red-light) 28%,
+    var(--nb-background)
+  );
+
+  /* Layout */
+  --nb-sidebar-width: 18rem;
+  --nb-toc-width: 17.5rem;
+  --nb-content-max: 52rem;
+  /* The sticky header's height: taller on phones when the section tabs take
+	   a row of their own (set below). Sticky bars and scroll margins read it. */
+  --nb-header-height: 3rem;
+
+  --nb-font-sans: var(--font-lato);
+  --nb-font-mono: var(--font-hack-zeroslash);
+  /* Prose follows the design guide's 18 px Lato. Heading sizes follow the
+	   sizes the site has always used. Lato ships 400 and 700 only. */
+  --nb-prose-size: 1.125rem;
+  --nb-prose-leading: 1.6;
+  --nb-heading-leading: 1.2;
+  --nb-display-size: clamp(2.5rem, 5vw, 4rem);
+  --nb-h1-size: clamp(2.1875rem, 4vw, 2.625rem);
+  --nb-h1-tracking: -0.01em;
+  --nb-h2-size: clamp(1.8125rem, 3vw, 2.1875rem);
+  --nb-h2-tracking: -0.005em;
+  --nb-h3-size: clamp(1.5rem, 2.5vw, 1.8125rem);
+  --nb-h4-size: clamp(1.25rem, 2vw, 1.5rem);
+  --nb-h5-size: 1.125rem;
+  --nb-h6-size: 1rem;
+
+  /* The design guide asks for square corners and visible borders. Inline code
+	   takes the guide's one small radius. */
+  --nb-radius: 0;
+  --nb-radius-sm: 2px;
+
+  /* No drop shadows. `0 0 #0000` and not `none`: Tailwind joins this value
+	   into a list with its ring shadows, where `none` would drop the ring. */
+  --nb-shadow-sm: 0 0 #0000;
+  --nb-shadow-lg: 0 0 #0000;
+}
+
+/* ---- Dark mode ---- */
+[data-mode='dark'] {
+  color-scheme: dark;
+
+  --nb-background: var(--nb-brand-navy);
+  --nb-foreground: #ffffff;
+
+  --nb-card: #1b1b32;
+  --nb-card-foreground: var(--nb-foreground);
+
+  --nb-muted: #1b1b32;
+  --nb-muted-foreground: #d0d0d5;
+
+  --nb-accent: #2a2a40;
+  --nb-accent-foreground: var(--nb-foreground);
+
+  --nb-link: var(--nb-foreground);
+  --nb-brand: var(--nb-brand-blue-light);
+  --nb-selection: rgb(153 201 255 / 0.3);
+
+  --nb-border: #3b3b4f;
+  --nb-border-strong: #858591;
+  --nb-selected: #3b3b4f;
+  --nb-tab-selected: #d0d0d5;
+  --nb-tab-selected-foreground: #1b1b32;
+  --nb-pressed: rgb(133 133 145 / 0.35);
+  --nb-code-tint: #33334f;
+
+  --nb-info: var(--nb-brand-blue-light);
+  --nb-info-foreground: var(--nb-info);
+  --nb-info-muted: color-mix(
+    in srgb,
+    var(--nb-brand-blue-light) 12%,
+    var(--nb-background)
+  );
+
+  --nb-success: var(--nb-brand-green-light);
+  --nb-success-foreground: var(--nb-success);
+  --nb-success-muted: color-mix(
+    in srgb,
+    var(--nb-brand-green-light) 12%,
+    var(--nb-background)
+  );
+
+  --nb-warning: var(--nb-brand-gold);
+  --nb-warning-foreground: var(--nb-warning);
+  --nb-warning-muted: color-mix(
+    in srgb,
+    var(--nb-brand-gold) 12%,
+    var(--nb-background)
+  );
+
+  --nb-danger: var(--nb-brand-red-light);
+  --nb-danger-foreground: var(--nb-danger);
+  --nb-danger-muted: color-mix(
+    in srgb,
+    var(--nb-brand-red-light) 12%,
+    var(--nb-background)
+  );
+}
+
+/* ---- Tailwind theme mapping ----
+ * These generate Tailwind utility classes:
+ *   bg-card, text-foreground, border-border, ring-ring, etc.
+ */
+@theme inline {
+  --color-background: var(--nb-background);
+  --color-foreground: var(--nb-foreground);
+
+  --color-card: var(--nb-card);
+  --color-card-foreground: var(--nb-card-foreground);
+
+  --color-muted: var(--nb-muted);
+  --color-muted-foreground: var(--nb-muted-foreground);
+
+  --color-accent: var(--nb-accent);
+  --color-accent-foreground: var(--nb-accent-foreground);
+
+  --color-brand: var(--nb-brand);
+
+  --color-primary: var(--nb-primary);
+  --color-primary-foreground: var(--nb-primary-foreground);
+  --color-primary-hover: var(--nb-primary-hover);
+
+  --color-border: var(--nb-border);
+  --color-border-strong: var(--nb-border-strong);
+  --color-selected: var(--nb-selected);
+  --color-tab-selected: var(--nb-tab-selected);
+  --color-tab-selected-foreground: var(--nb-tab-selected-foreground);
+  --color-ring: var(--nb-ring);
+
+  --color-info: var(--nb-info);
+  --color-info-foreground: var(--nb-info-foreground);
+  --color-info-muted: var(--nb-info-muted);
+
+  --color-success: var(--nb-success);
+  --color-success-foreground: var(--nb-success-foreground);
+  --color-success-muted: var(--nb-success-muted);
+
+  --color-warning: var(--nb-warning);
+  --color-warning-foreground: var(--nb-warning-foreground);
+  --color-warning-muted: var(--nb-warning-muted);
+
+  --color-danger: var(--nb-danger);
+  --color-danger-foreground: var(--nb-danger-foreground);
+  --color-danger-muted: var(--nb-danger-muted);
+
+  --font-sans: var(--nb-font-sans);
+  --font-mono: var(--nb-font-mono);
+  --font-weight-medium: 400;
+  --font-weight-semibold: 700;
+
+  /* One small step, one interface step and the prose step. `text-xs` is for
+	   key caps, code labels and other marks. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: var(--nb-prose-size);
+  --text-base--line-height: var(--nb-prose-leading);
+
+  --radius-xl: var(--nb-radius);
+  --radius-lg: var(--nb-radius);
+  --radius-md: var(--nb-radius);
+  --radius-sm: var(--nb-radius-sm);
+
+  --shadow-sm: var(--nb-shadow-sm);
+  --shadow-lg: var(--nb-shadow-lg);
+}

@@ -21,7 +21,7 @@
       ]
     }
   },
-  "updateContentCommand": "bash -ic 'nvm install && nvm use && nvm alias default $(nvm current) && npm install --global pnpm@12.17.0 && pnpm install --frozen-lockfile'",
+  "updateContentCommand": "bash -ic 'nvm install && nvm use && nvm alias default $(nvm current) && npm install --global \"$(node -p \"require(\\\"./package.json\\\").packageManager\")\" && pnpm install --frozen-lockfile'",
   "postAttachCommand": {
     "Develop": "bash -ic 'nvm use && pnpm develop'"
   }

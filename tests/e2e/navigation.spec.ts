@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { smokeTest as test } from './preview';
 
 test.use({ viewport: { width: 1280, height: 900 } });
 

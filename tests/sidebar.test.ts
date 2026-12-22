@@ -1,9 +1,17 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { relative } from 'node:path';
 import { expect, it } from 'vite-plus/test';
-import sidebar from '../src/sidebar';
+import { nimbusConfig } from '../astro.config';
 
-const pages = sidebar.flatMap(section =>
+const sidebar = nimbusConfig.sidebar?.items;
+if (!sidebar) throw new Error('Expected configured sidebar items');
+const sections = sidebar.map(item => {
+  if (typeof item === 'string' || !('items' in item)) {
+    throw new Error('Expected a named sidebar section');
+  }
+  return item;
+});
+const pages = sections.flatMap(section =>
   section.items.filter((item): item is string => typeof item === 'string')
 );
 
@@ -39,7 +47,7 @@ it('every page is in the sidebar or on the agreed list', () => {
 });
 
 it('the sidebar sections keep their order', () => {
-  expect(sidebar.map(section => section.label)).toEqual([
+  expect(sections.map(section => section.label)).toEqual([
     'Introduction',
     'Code Contributions',
     'Additional Guides',

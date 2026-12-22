@@ -30,7 +30,8 @@ interface PagefindFilters {
 
 interface PagefindApi {
   init(): Promise<void>;
-  options(options: { baseUrl?: string }): Promise<void>;
+  filters(): Promise<unknown>;
+  destroy(): Promise<void>;
   mergeIndex(indexPath: string, options?: { baseUrl?: string }): Promise<void>;
   search(
     query: string,
@@ -38,7 +39,12 @@ interface PagefindApi {
   ): Promise<PagefindSearchResponse>;
 }
 
-let pagefind: PagefindApi | undefined;
+interface PagefindModule {
+  createInstance(options: { basePath: string; baseUrl: string }): PagefindApi;
+}
+
+let loading: Promise<PagefindApi> | undefined;
+let importFailures = 0;
 
 /**
  * Default Pagefind filters applied to every search.
@@ -62,43 +68,73 @@ const defaultFilters: PagefindFilters | undefined =
     ? { status: { none: 'deprecated' } }
     : undefined;
 
+async function loadPagefind(): Promise<PagefindApi> {
+  // Nimbus provides served bundle paths, including the base and any slice
+  // prefix, while Pagefind adds only the base to results from the output root.
+  const pagefindUrl = new URL(
+    `${searchIndex.bundle}pagefind.js`,
+    window.location.origin
+  );
+  // Browsers cache failed module loads by URL within this document.
+  if (importFailures)
+    pagefindUrl.searchParams.set('retry', String(importFailures));
+
+  let module: PagefindModule;
+  try {
+    module = (await import(
+      /* @vite-ignore */ pagefindUrl.href
+    )) as PagefindModule;
+  } catch (error) {
+    importFailures++;
+    throw error;
+  }
+
+  const baseUrl = `${(import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '')}/`;
+  const candidate = module.createInstance({
+    basePath: searchIndex.bundle,
+    baseUrl
+  });
+  try {
+    await candidate.init();
+    // In Pagefind's main-thread fallback, init() can finish before the
+    // primary index is ready. Merging a sibling needs that primary index.
+    await candidate.filters();
+    await mergeSearchIndexes(candidate, searchIndex.merge, { baseUrl });
+    return candidate;
+  } catch (error) {
+    await candidate.destroy().catch(() => {});
+    throw error;
+  }
+}
+
+function getPagefind(): Promise<PagefindApi> {
+  return (loading ??= loadPagefind().catch(error => {
+    loading = undefined;
+    throw error;
+  }));
+}
+
 export const provider: SearchProvider = {
   async init() {
-    if (pagefind) return;
-    // `searchIndex.bundle` is the site's bundle (`/pagefind/`, under the
-    // base when there is one); a site built in slices (`NIMBUS_BUILD_ONLY`)
-    // keeps each slice's bundle under its prefix, and `merge` names the other
-    // slices' bundles, so one search box still covers the site. Both are
-    // served URLs, base included.
-    const pagefindUrl = new URL(
-      `${searchIndex.bundle}pagefind.js`,
-      window.location.origin
-    );
-    const loaded = (await import(
-      /* @vite-ignore */ pagefindUrl.href
-    )) as PagefindApi;
-    // Every index is built from the output root, so result URLs already carry
-    // their prefix and need only the base, which Pagefind adds to each one.
-    const baseUrl = `${(import.meta.env.BASE_URL ?? '/').replace(/\/+$/, '')}/`;
-    await loaded.options({ baseUrl });
-    await loaded.init();
-    // A slice that holds several collections writes one bundle; the other
-    // collections' URLs answer 404 and are skipped.
-    await mergeSearchIndexes(loaded, searchIndex.merge, { baseUrl });
-    pagefind = loaded;
+    await getPagefind();
   },
 
-  async search(query) {
-    if (!pagefind) await this.init?.();
-    if (!pagefind) return [];
+  async search(query, { signal } = {}) {
+    signal?.throwIfAborted();
+    const pagefind = await getPagefind();
+    signal?.throwIfAborted();
 
     const search = await pagefind.search(
       query,
       defaultFilters ? { filters: defaultFilters } : undefined
     );
+    // Pagefind cannot abort work it has already started, but do not start
+    // loading per-result details if the query was discarded during search().
+    signal?.throwIfAborted();
     const results = await Promise.all(
       search.results.slice(0, 10).map(result => result.data())
     );
+    signal?.throwIfAborted();
     return results.map((result): SearchResult => ({
       title: result.meta?.title ?? 'Untitled',
       url: result.url,

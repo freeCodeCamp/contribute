@@ -1,0 +1,85 @@
+/* Document typography and hash navigation offsets. */
+html {
+  font-family: var(--nb-font-sans);
+  scroll-padding-top: calc(var(--nb-header-height) + 4.5rem);
+}
+
+body {
+  opacity: 1;
+  font-size: var(--nb-prose-size);
+  line-height: var(--nb-prose-leading);
+}
+
+@media (min-width: 80rem) {
+  html {
+    scroll-padding-top: calc(var(--nb-header-height) + 1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:focus-within {
+    scroll-behavior: smooth;
+  }
+}
+
+::selection {
+  background: var(--nb-selection);
+  color: var(--nb-foreground);
+}
+
+/* ---- Focus indicators ---- */
+@layer base {
+  /* Default the outline to the focus ring's resting values so turning the
+	   ring on (outline-style: none → solid) changes nothing a transition can
+	   animate — no color/width/offset flash under transition-colors/-all. */
+  *,
+  ::before,
+  ::after {
+    outline-color: var(--nb-ring);
+    outline-width: 3px;
+    outline-offset: 0;
+  }
+  :focus-visible {
+    outline: 3px solid var(--nb-ring);
+    outline-offset: 0;
+  }
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Scroll lock (used by native <dialog> overlays) ---- */
+[data-scroll-locked] {
+  overflow: hidden;
+}
+
+/* ---- Scrollbar ----
+   Thin and quiet everywhere, coloured from the theme. Chrome and Firefox use
+   the standard properties; Safari uses the WebKit pseudo-elements below. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--nb-foreground) 20%, transparent)
+    transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--nb-foreground) 20%, transparent);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--nb-muted-foreground);
+}

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "prepare": "node --input-type=module -e \"import { execFileSync as git } from 'node:child_process'; try { if (git('git', ['config', '--get', 'core.hooksPath'], { encoding: 'utf8' }).trim() === '.husky/_') git('git', ['config', '--unset', 'core.hooksPath']); } catch {}\" && vp config --no-agent",
+    "prepare": "vp config --no-agent",
     "develop": "cf dev",
     "prebuild": "node scripts/unshallow.mjs",
     "build": "cf build",
@@ -21,6 +21,7 @@
     "@astrojs/check": "0.9.12",
     "@astrojs/cloudflare": "15.0.0",
     "@cloudflare/nimbus-docs": "0.20.2",
+    "@fontsource/lato": "5.3.1",
     "@iconify-json/ph": "1.2.2",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "4.3.5",

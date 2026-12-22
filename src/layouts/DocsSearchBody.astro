@@ -1,0 +1,38 @@
+---
+import type { getVersionStatus } from '@cloudflare/nimbus-docs/runtime';
+import type { DocsPageProps } from '@cloudflare/nimbus-docs/types';
+
+interface Props extends Pick<DocsPageProps, 'searchable' | 'noindex'> {
+  as: 'main' | 'div';
+  class?: string;
+  versionStatus: Awaited<ReturnType<typeof getVersionStatus>>;
+}
+
+const {
+  as: Tag,
+  class: className,
+  searchable,
+  noindex,
+  versionStatus
+} = Astro.props;
+// An explicit searchable flag can override noindex, but not a hidden version.
+const indexed = (searchable ?? !noindex) && !versionStatus?.isHidden;
+const isMain = Tag === 'main';
+---
+
+<Tag
+  id={isMain ? 'main-content' : undefined}
+  tabindex={isMain ? '-1' : undefined}
+  class={className}
+  data-pagefind-ignore={indexed ? undefined : ''}
+  data-pagefind-body={indexed ? '' : undefined}
+  data-pagefind-filter={
+    indexed && versionStatus ? `version:${versionStatus.version}` : undefined
+  }
+>
+  {/* Pagefind reads an inline filter value to the end of the attribute. */}
+  {indexed && versionStatus?.isDeprecated && (
+    <span hidden data-pagefind-filter='status:deprecated' />
+  )}
+  <slot />
+</Tag>

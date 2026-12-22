@@ -25,6 +25,25 @@
         "vitest"
       ],
       "automerge": false
+    },
+    {
+      "description": "Review Astro and its Cloudflare build and adapter together.",
+      "groupName": "Astro on Cloudflare",
+      "matchPackageNames": ["astro", "@astrojs/cloudflare", "cf"]
+    },
+    {
+      "description": "Review the Astro template lint stack together.",
+      "groupName": "Astro template lint",
+      "matchPackageNames": [
+        "eslint",
+        "eslint-plugin-astro",
+        "@typescript-eslint/parser"
+      ]
+    },
+    {
+      "description": "Update Tailwind CSS and its Vite plugin together.",
+      "groupName": "Tailwind CSS",
+      "matchPackageNames": ["tailwindcss", "@tailwindcss/vite"]
     }
   ]
 }

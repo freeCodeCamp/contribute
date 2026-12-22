@@ -130,14 +130,11 @@ Use `git clean` in interactive mode:
 git clean -ifdX
 ```
 
-<details>
-  <summary>How to clean git untracked files (screenshot)</summary>
-  <br />
-  <img
-    src='/images/github/how-to-untrack.gif'
-    alt='How to clean git untracked files'
-  />
-</details>
+1. Choose **select by numbers** (`3`) and select only items you intend to remove, such as generated `node_modules` directories.
+2. Press Enter to return to the menu and review the remaining list. Ignored files such as `.env` can appear in the list, and Git cannot restore deleted files.
+3. If the list includes anything you need to keep, choose **quit** (`5`). Choose **clean** (`1`) only when every item listed can be removed.
+
+[Watch the terminal walkthrough (animated GIF, 3.2 MB)](/images/github/how-to-untrack.gif)
 
 ## Issues with API, login, Challenge Submissions, etc.
 

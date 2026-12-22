@@ -3,7 +3,7 @@ import { defineConfig } from 'cf/config';
 export default defineConfig({
   worker: {
     name: 'contribute',
-    compatibilityDate: '2025-10-07',
+    compatibilityDate: '2026-08-04',
     workersDev: false,
     previewUrls: true,
     placement: {
