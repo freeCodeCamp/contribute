@@ -8,8 +8,7 @@ on:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,16 +17,27 @@ concurrency:
 jobs:
   lint:
     name: Lint
+    permissions:
+      contents: read
     uses: ./.github/workflows/re-lint.yml
 
   test:
     name: Test
+    permissions:
+      contents: read
     uses: ./.github/workflows/re-test.yml
-
-  build:
-    name: Build
-    uses: ./.github/workflows/re-build.yml
 
   e2e:
     name: E2E
+    permissions:
+      contents: read
     uses: ./.github/workflows/re-e2e.yml
+
+  build:
+    name: Build
+    needs: e2e
+    # Keep the required Build result independent of browser failures.
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/re-build.yml
+    with:
+      validated: ${{ needs.e2e.outputs.build-validated }}

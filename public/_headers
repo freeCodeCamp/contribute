@@ -1,6 +1,7 @@
 /*
   X-Content-Type-Options: nosniff
   Content-Security-Policy: frame-ancestors 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
   Referrer-Policy: strict-origin-when-cross-origin
 
 # Hashed build files never change, so browsers keep them for a year without

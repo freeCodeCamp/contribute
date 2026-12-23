@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { previewGet } from './preview';
 
 test.use({
   viewport: { width: 1280, height: 900 },
@@ -63,7 +64,8 @@ test('the copy page button copies the Markdown', async ({ page }) => {
 
 test('View as Markdown opens the Markdown version', async ({
   page,
-  request
+  request,
+  baseURL
 }) => {
   await page.goto('/faq/');
   const link = page.locator('[data-nb-page-actions]').getByRole('link', {
@@ -71,12 +73,17 @@ test('View as Markdown opens the Markdown version', async ({
     exact: true
   });
   await expect(link).toHaveAttribute('href', '/faq/index.md');
-  const href = await link.getAttribute('href');
-  const response = await request.get(href!);
-  await expect.poll(() => response.status()).toBe(200);
-  await expect
-    .poll(() => response.headers()['content-type'])
-    .toContain('text/markdown');
+  const target = await link.evaluate(
+    element => new URL(element.getAttribute('href')!, element.baseURI).href
+  );
+  const response = await previewGet(
+    request,
+    new URL(target),
+    new URL(baseURL!).origin
+  );
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('text/markdown');
+  expect(await response.text()).toContain('Frequently Asked Questions');
 });
 
 test('an image opens larger and Escape closes it', async ({ page }) => {

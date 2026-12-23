@@ -36,32 +36,26 @@ In this guide, `origin` means your fork and `upstream` means the main repository
 
 ## Choose where to run the docs site
 
-There are two ways to run the site. Both work.
+Use a local machine, or use the repository's development container in GitHub Codespaces. The local setup below uses a Bash-compatible shell, such as on macOS or Linux, or in WSL on Windows.
 
-| Feature            | Local Machine                 | GitHub Codespaces               |
-| ------------------ | ----------------------------- | ------------------------------- |
-| **Where it runs**  | Directly on your machine      | On a GitHub server              |
-| **You install**    | Node.js, pnpm, Git            | Nothing                         |
-| **Machine needed** | Any machine that runs Node.js | The default machine is enough   |
-| **Works offline**  | Yes, after setup              | No                              |
-| **Cost**           | Free                          | A free monthly quota, then paid |
+| Feature            | Local Machine                | GitHub Codespaces               |
+| ------------------ | ---------------------------- | ------------------------------- |
+| **Where it runs**  | Directly on your machine     | On a GitHub server              |
+| **You install**    | Node.js, pnpm, Git           | Nothing                         |
+| **Machine needed** | See prerequisites below      | The default machine is enough   |
+| **Works offline**  | After setup and a full clone | No                              |
+| **Cost**           | Free                         | A free monthly quota, then paid |
 
 <Tabs>
 <TabItem label="Local Machine">
 
 ### Prerequisites
 
-| Prerequisite                         | Version | Notes                                                             |
-| ------------------------------------ | ------- | ----------------------------------------------------------------- |
-| [Git](https://git-scm.com/)          | latest  | The version bundled with your operating system is often outdated. |
-| [Node.js](http://nodejs.org)         | `26.x`  | The "Active LTS" version.                                         |
-| [pnpm](https://pnpm.io/installation) | `12.x`  | -                                                                 |
-
-Check what you have:
-
-```bash
-node -v && pnpm -v
-```
+| Prerequisite                         | Version                            | Notes                                                        |
+| ------------------------------------ | ---------------------------------- | ------------------------------------------------------------ |
+| [Git](https://git-scm.com/)          | Current                            | Needed to clone the repository and fetch its history.        |
+| [Node.js](http://nodejs.org)         | `.nvmrc`                           | Use the pinned version. The minimum is `26.13.0` on Node 26. |
+| [pnpm](https://pnpm.io/installation) | `packageManager` in `package.json` | Use the pinned version. The minimum is `12.17.0` on pnpm 12. |
 
 Recommended, but not required:
 
@@ -80,7 +74,7 @@ Recommended, but not required:
    cd contribute
    ```
 
-   `--depth=1` fetches only the most recent commit, which keeps the download small.
+   `--depth=1` keeps the initial download small. The first build (`pnpm build`, `pnpm preview`, or `pnpm test:e2e`) fetches the rest of the Git history and needs network access. Omit `--depth=1` if you want to fetch the history up front.
 
 2. Add a remote that points at the main repository, so that you can sync later:
 
@@ -90,14 +84,23 @@ Recommended, but not required:
 
    Run `git remote -v` to confirm. You should see `origin` on your fork and `upstream` on `freeCodeCamp/contribute`.
 
-3. Install the pnpm version pinned by this repository, then install the dependencies. This also sets up the Git hooks:
+3. Install and select the Node.js version from `.nvmrc`. If you use [nvm](https://github.com/nvm-sh/nvm), run:
 
    ```bash
-   npm install --global pnpm@12.17.0
+   nvm install
+   nvm use
+   ```
+
+   With another version manager, select the exact version in `.nvmrc`. Then install the pnpm version from `package.json` and the locked dependencies:
+
+   ```bash
+   npm install --global "$(node -p 'require("./package.json").packageManager')"
+   node --version
+   pnpm --version
    pnpm install --frozen-lockfile
    ```
 
-   Use the Node.js version in `.nvmrc`. The seven-day dependency release cooldown applies to installs and updates.
+   Installing dependencies also sets up the Git hooks. The seven-day dependency release cooldown applies to installs and updates.
 
 4. Start the development server:
 
@@ -127,7 +130,7 @@ A codespace runs the site on a GitHub server. You install nothing, and you work 
 
 2. Click the green **Code** button, select the **Codespaces** tab, then click **Create codespace on main**.
 
-   The codespace installs Node.js, pnpm and the dependencies, then starts the development server for you.
+   The codespace uses `.nvmrc` and `package.json` to install Node.js and pnpm, installs the locked dependencies, and starts the development server for you.
 
 3. Wait for the setup to finish. Your browser opens the site on port `4321` automatically.
 
@@ -176,7 +179,7 @@ You can edit or add files in the `src/content/docs` directory [available here](h
 
 <Aside type='note'>
 
-When adding a new file to the `docs` directory, you should evaluate if the file should also be added to the sidebar navigation. We typically create a link in the [`src/sidebar.ts`](https://github.com/freeCodeCamp/contribute/blob/main/src/sidebar.ts) file for new and independent guides.
+To list a new page in the sidebar, add its slug to the intended group in `sidebar.items` in `astro.config.ts`.
 
 </Aside>
 
@@ -191,14 +194,14 @@ If you want to create a link targeting a different section of the contributing g
 [Link text](#target-section-heading-id)
 ```
 
-This is necessary to make these links work for the translated version of the document. Otherwise, they will redirect to the English version of the page regardless of the language.
+Use the site's root-relative paths for links between pages, or just the fragment for headings within the same page.
 
 ## Structure of the Docs Website
 
 The site is generated using Astro and served using Cloudflare Workers. Here's how it works:
 
 - All documentation content is stored in `src/content/docs/` as MDX files
-- The sidebar navigation is configured in `src/sidebar.ts`
+- The site-wide sidebar order and groups are listed in `sidebar.items` in `astro.config.ts`
 - Site configuration is managed in `astro.config.ts`
 - The site is automatically built and deployed via Cloudflare Workers
 
@@ -213,6 +216,28 @@ Use the repository scripts rather than bare `cf build`, so the prebuild Git-hist
 Cloudflare Workers Builds runs `pnpm run build`. The production deploy command is `pnpm exec cf deploy --prebuilt`; the non-production command is `pnpm exec cf workers versions create --prebuilt`. These commands are saved in Workers Builds settings, not in `cloudflare.config.ts`. Non-production builds upload a version without deploying it to production traffic.
 
 Use `pnpm exec cf deploy --prebuilt --dry-run` after a local build to validate the package without uploading. Deployment requires Cloudflare access; local development and tests do not.
+
+### Browser checks
+
+Install Playwright's Chromium headless shell before running `pnpm test:e2e`:
+
+```bash
+pnpm exec playwright install --only-shell chromium
+pnpm test:e2e
+```
+
+On Linux, add `--with-deps` if you also need Playwright to install system libraries. Browser downloads require network access.
+
+`pnpm test:e2e` builds the site and starts its own loopback preview, separate from the development server. If port `8788` is occupied, set `E2E_PORT` to an unused port. To test an existing build without rebuilding, run `pnpm exec playwright test`.
+
+CI runs the full Chromium suite and a small Firefox and WebKit smoke set against the same build that passed Cloudflare's dry run and the Nimbus checks. To run just those smokes on a supported system after building:
+
+```bash
+pnpm exec playwright install firefox webkit
+E2E_CROSS_BROWSER=1 pnpm exec playwright test --project=firefox --project=webkit
+```
+
+For an explicitly chosen remote preview, build the preview's revision locally, then run `E2E_BASE_URL="$PREVIEW_URL" pnpm exec playwright test` with `PREVIEW_URL` set to its URL. This targets that URL instead of starting a local preview and skips the packaged Worker checks. The other tests still use the local build for inventories, so this isn't a check of the deployed package.
 
 ## Quick Commands Reference
 

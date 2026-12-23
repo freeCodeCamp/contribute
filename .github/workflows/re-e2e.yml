@@ -1,30 +1,74 @@
 name: E2E
 
-on: [workflow_call]
+on:
+  workflow_call:
+    outputs:
+      build-validated:
+        description: The build, Cloudflare dry-run and postbuild Nimbus check passed.
+        value: ${{ jobs.e2e.outputs.build-validated }}
 
 jobs:
   e2e:
     name: E2E
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    outputs:
+      build-validated: ${{ steps.validation.outputs.passed }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up Node.js and pnpm, and install dependencies
         uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
+          node-version-file: .nvmrc
           cache: true
           require-lockfile: true
 
-      - name: Install the Chromium headless shell
-        run: pnpm exec playwright install --only-shell chromium
+      - name: Build project
+        run: pnpm build
 
-      - name: Build the site and run the end-to-end tests
-        run: pnpm test:e2e
+      - name: Validate Cloudflare Build Output without uploading
+        run: pnpm exec cf deploy --prebuilt --dry-run
+
+      - name: Require a passing postbuild Nimbus check
+        shell: bash
+        run: |
+          pnpm exec nimbus-docs check --json | tee "$RUNNER_TEMP/nimbus-check.json"
+          jq -es '
+            ["authoring", "env", "migrations", "structure", "types"] as $scopes
+            | length == 1 and (.[0]
+              | .ok == true and .status == "passed" and .readiness == "buildable"
+              and .summary.errors == 0 and .summary.notes == 0
+              and (.summary.durationMs | type == "number" and . >= 0)
+              and (.scopes | type == "array" and (map(.scope) | sort) == $scopes)
+              and all(.scopes[]; .status == "passed" and .notes == [])
+              and (.findings | type) == "array"
+              and all(.findings[];
+                (.scope as $scope | $scopes | index($scope) != null)
+                and (.severity == "warn" or .severity == "info")
+                and (.code | type) == "string"
+                and (.message | type) == "string"
+                and (.fixable | type) == "boolean")
+              and .summary.warnings == ([.findings[] | select(.severity == "warn")] | length)
+              and .summary.fixable == ([.findings[] | select(.fixable)] | length))
+          ' "$RUNNER_TEMP/nimbus-check.json"
+
+      - name: Record the build result before running browsers
+        id: validation
+        run: echo 'passed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Install browser binaries and system dependencies
+        run: pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
+
+      - name: Run Chromium suite and Firefox and WebKit smoke tests
+        env:
+          E2E_CROSS_BROWSER: '1'
+        run: pnpm exec playwright test --project=chromium --project=firefox --project=webkit
 
       - name: Upload the end-to-end test results
         if: failure()

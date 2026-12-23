@@ -11,7 +11,7 @@ Astro-based docs. The `nimbus-docs` package handles content schemas, sidebar/TOC
 - Use `pnpm`. The `minimumReleaseAge` rule in `pnpm-workspace.yaml` applies to every install. Do not turn it off.
 - `@cloudflare/nimbus-docs` has an exact version in `package.json`. Update it only after the release passes the `minimumReleaseAge` wait.
 - `/` is the landing page. `/intro` and `/intro/` redirect to `/` (`public/_redirects`).
-- Keep the URL of every page. `tests/e2e/usability.spec.ts` lists the URLs.
+- Keep the URL of every page. `tests/e2e/historic-routes.spec.ts` lists the preserved URLs.
 
 Run these checks before you finish a change:
 
@@ -85,7 +85,7 @@ Rules:
 
 | Goal                         | Action                                                                                                                                                                                                                                                                                                                                                                                     |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| New doc page                 | Create `src/content/docs/<slug>.mdx`. Sidebar picks it up.                                                                                                                                                                                                                                                                                                                                 |
+| New doc page                 | Create `src/content/docs/<slug>.mdx` and add its slug to `sidebar.items` in `astro.config.ts` if it should appear in the sidebar.                                                                                                                                                                                                                                                          |
 | New partial                  | Create `src/content/partials/<slug>.mdx`. Use via `<Render file="<slug>" />`.                                                                                                                                                                                                                                                                                                              |
 | UI from registry             | `npx @cloudflare/nimbus-docs add <slug>`. Register in `src/components.ts` if used in MDX.                                                                                                                                                                                                                                                                                                  |
 | Feature recipe               | `npx @cloudflare/nimbus-docs add <feature-slug> --print`. Prints the recipe for you to follow; it changes no files itself.                                                                                                                                                                                                                                                                 |

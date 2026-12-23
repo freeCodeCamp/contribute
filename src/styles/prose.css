@@ -72,8 +72,9 @@
   font-size: inherit;
 }
 
-/* Markdown heading typography is token-driven from globals.css. Space above
-   a heading is larger than below it, so each heading groups with its section. */
+/* Space above a heading is larger than below it, so each heading groups
+   with its section. The page title shares the prose h1 typography. */
+.docs-page-title,
 .docs-content
   :where(
     h1:not([class]),
@@ -87,9 +88,13 @@
   font-weight: 700;
 }
 
+.docs-page-title,
 .docs-content :where(h1:not([class])) {
   font-size: var(--nb-h1-size);
   letter-spacing: var(--nb-h1-tracking);
+}
+
+.docs-content :where(h1:not([class])) {
   margin-top: 0;
 }
 
