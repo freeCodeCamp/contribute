@@ -1,6 +1,6 @@
 # This Nimbus docs site
 
-> `CLAUDE.md` delegates here. Keep project instructions canonical in this file.
+> `CLAUDE.md` is a symlink to this file. Keep project instructions canonical here.
 
 Astro-based docs. The `nimbus-docs` package handles content schemas, sidebar/TOC, MDX→markdown, build hooks, and the `nimbus-docs` CLI. Install dependencies first, then run it as `npx @cloudflare/nimbus-docs <command>`: npx uses the project's installed version. Before an install, npx fetches the latest release instead, which may differ from the site's version and give different results. The scoped name keeps npx from fetching the unrelated `nimbus-docs` package. Everything in `src/` is yours to edit.
 
