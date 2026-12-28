@@ -36,7 +36,7 @@
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
-    "@typescript-eslint/parser": "8.76.0",
+    "@typescript-eslint/parser": "8.77.0",
     "cf": "1.2.0",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
