@@ -1,40 +1,238 @@
+
 ---
 title: Returning to freeCodeCamp
 sidebar:
   label: Returning to freeCodeCamp
 ---
 
-Welcome back to freeCodeCamp!
+Welcome back to freeCodeCamp! If you have contributed before but have been away for some time, this guide will help you update your existing fork and local repository so you can continue contributing.
 
-Welcome back to freeCodeCamp! If you have contributed before but have been away for a while, this guide will help you update your existing fork and local repository so you can continue contributing.
+This guide explains how to check whether your fork is outdated, synchronize it with the latest changes from the main freeCodeCamp repository, update your local development environment, and handle common issues.
 
 This guide assumes that you have already forked and cloned the freeCodeCamp repository.
+
 ## Check Your Fork Status
 
 Before making changes, check whether your fork is up to date with the main freeCodeCamp repository.
 
-1. Open your fork on GitHub.
-2. Compare your fork's branch with the upstream `main` branch.
-3. Check whether GitHub reports that your branch is behind the upstream repository.
+1. Open your fork of the [freeCodeCamp repository](https://github.com/freeCodeCamp/freeCodeCamp) on GitHub.
+2. Select the `main` branch.
+3. Check the branch status. GitHub may show how many commits your branch is ahead of or behind the upstream `main` branch.
+4. If your fork is behind, you should synchronize it before starting new work.
 
----
-title: Returning to freeCodeCamp
-sidebar:
-  label: Returning to freeCodeCamp
----
+You can also check the status from your local repository:
 
-Welcome back to freeCodeCamp! This guide will help you update your existing fork and local development environment.
+```bash
+git status
+git remote -v
+```
 
-## Check Your Fork Status
+Make sure `origin` points to your fork and `upstream` points to `https://github.com/freeCodeCamp/freeCodeCamp.git`.
+
+If you have not added the upstream remote, run:
+
+```bash
+git remote add upstream https://github.com/freeCodeCamp/freeCodeCamp.git
+```
 
 ## Update Your Fork
 
-## Update Your Local Repository
+The following steps synchronize your fork's `main` branch with the latest upstream changes.
 
-## Resolve Merge Conflicts
+Before continuing, make sure you have committed or safely saved any work you want to keep.
 
-## Refresh Dependencies
+**Important:** The reset command below replaces your local `main` branch with the upstream version. Do not use it on a branch containing work you have not saved. Keep your pull request work on separate branches.
 
-## Verify Your Setup
+1. Switch to your `main` branch:
 
+   ```bash
+   git checkout main
+   ```
 
+2. Fetch the latest changes from the upstream repository:
+
+   ```bash
+   git fetch upstream
+   ```
+
+3. Update your local `main` branch:
+
+   ```bash
+   git reset --hard upstream/main
+   ```
+
+4. Push the updated `main` branch to your fork:
+
+   ```bash
+   git push origin main --force-with-lease
+   ```
+
+5. Verify that your local branch matches upstream:
+
+   ```bash
+   git diff upstream/main
+   ```
+
+If the command produces no output, there are no differences between the two branches.
+
+## Update Your Local Clone
+
+After synchronizing your fork, make sure your local repository is using the latest changes.
+
+1. Check your current branch and working-tree status:
+
+   ```bash
+   git status
+   ```
+
+2. Switch to `main`:
+
+   ```bash
+   git checkout main
+   ```
+
+3. Fetch the latest upstream changes:
+
+   ```bash
+   git fetch upstream
+   ```
+
+4. Update your local `main` branch:
+
+   ```bash
+   git reset --hard upstream/main
+   ```
+
+5. Confirm that your local branch is up to date:
+
+   ```bash
+   git status
+   ```
+
+You can now create a new working branch for your next contribution:
+
+```bash
+git checkout -b fix/your-contribution
+```
+
+Replace `fix/your-contribution` with a short, descriptive branch name.
+
+## Handle Merge Conflicts
+
+Merge conflicts can occur when changes in your branch overlap with changes made in the upstream repository.
+
+If a maintainer requests that you update your pull request branch using a rebase, follow these steps:
+
+1. Fetch the latest upstream changes:
+
+   ```bash
+   git fetch upstream
+   ```
+
+2. Switch to your pull request branch:
+
+   ```bash
+   git checkout your-branch-name
+   ```
+
+3. Rebase your branch onto upstream `main`:
+
+   ```bash
+   git rebase upstream/main
+   ```
+
+4. If Git reports conflicts, open the affected files and resolve the conflicting changes. Remove the conflict markers after deciding which changes to keep.
+
+5. Stage the resolved files:
+
+   ```bash
+   git add path/to/resolved-file
+   ```
+
+6. Continue the rebase:
+
+   ```bash
+   git rebase --continue
+   ```
+
+Repeat the resolution process if additional conflicts occur.
+
+If you need to cancel the rebase, run:
+
+```bash
+git rebase --abort
+```
+
+After successfully completing the rebase, push your updated branch:
+
+```bash
+git push --force-with-lease origin your-branch-name
+```
+
+For more details, see the [merge conflict guide](/how-to-fix-merge-conflicts/).
+
+## Refresh Your Dependencies
+
+After updating your repository, check whether the project dependencies need to be refreshed.
+
+freeCodeCamp uses Node.js and pnpm to manage its development environment.
+
+1. Check the required Node.js version in the `.nvmrc` file.
+2. Check the required pnpm version in `package.json`.
+3. Select the required Node.js and pnpm versions.
+4. If the dependency lockfile or project dependencies have changed, install the locked dependencies:
+
+   ```bash
+   pnpm install --frozen-lockfile
+   ```
+
+Check the installed versions:
+
+```bash
+node --version
+pnpm --version
+```
+
+Avoid using `npm install` for this repository. Use pnpm and follow the versions specified by the project.
+
+## Verify Your Development Setup
+
+After updating your repository and dependencies, run the relevant checks to make sure your development environment is working correctly.
+
+Run the following commands from the project directory:
+
+```bash
+pnpm lint
+```
+
+```bash
+pnpm check:astro
+```
+
+```bash
+pnpm test
+```
+
+You can also start the development environment:
+
+```bash
+pnpm develop
+```
+
+If the checks complete successfully and the development server starts, your environment is ready for further contributions.
+
+If you encounter problems, see the [development troubleshooting guide](/troubleshooting-development-issues/).
+
+## Continue Contributing
+
+You are now ready to continue contributing to freeCodeCamp!
+
+Before starting another contribution:
+
+- Make sure your fork and local `main` branch are up to date.
+- Create a separate branch for each contribution.
+- Keep your changes focused on the issue you are working on.
+- Follow the project's [basic Git workflow](/basic-git-workflow/).
+- Follow the [pull request guidelines](/how-to-open-a-pull-request/).
+
+Welcome back, and happy contributing!
