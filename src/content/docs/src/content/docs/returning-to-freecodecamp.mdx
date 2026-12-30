@@ -1,238 +1,158 @@
 
+
 ---
 title: Returning to freeCodeCamp
 sidebar:
   label: Returning to freeCodeCamp
 ---
 
-Welcome back to freeCodeCamp! If you have contributed before but have been away for some time, this guide will help you update your existing fork and local repository so you can continue contributing.
-
-This guide explains how to check whether your fork is outdated, synchronize it with the latest changes from the main freeCodeCamp repository, update your local development environment, and handle common issues.
-
-This guide assumes that you have already forked and cloned the freeCodeCamp repository.
+If you have contributed to freeCodeCamp before but have not worked on the project for a while, you may need to update your fork and local clone before continuing. This guide explains how to synchronize your fork with the latest changes and prepare your development environment.
 
 ## Check Your Fork Status
 
-Before making changes, check whether your fork is up to date with the main freeCodeCamp repository.
-
-1. Open your fork of the [freeCodeCamp repository](https://github.com/freeCodeCamp/freeCodeCamp) on GitHub.
-2. Select the `main` branch.
-3. Check the branch status. GitHub may show how many commits your branch is ahead of or behind the upstream `main` branch.
-4. If your fork is behind, you should synchronize it before starting new work.
-
-You can also check the status from your local repository:
+Before making changes, check your Git remotes:
 
 ```bash
-git status
 git remote -v
 ```
 
-Make sure `origin` points to your fork and `upstream` points to `https://github.com/freeCodeCamp/freeCodeCamp.git`.
+You should have:
 
-If you have not added the upstream remote, run:
+- `origin` pointing to your fork of the freeCodeCamp repository.
+- `upstream` pointing to the original freeCodeCamp repository.
+
+If the upstream remote is missing, add it:
 
 ```bash
 git remote add upstream https://github.com/freeCodeCamp/freeCodeCamp.git
 ```
 
+Check your working tree:
+
+```bash
+git status
+```
+
+Commit or safely save any work you want to keep before updating your branch.
+
 ## Update Your Fork
 
-The following steps synchronize your fork's `main` branch with the latest upstream changes.
+Fetch the latest changes from the original repository:
 
-Before continuing, make sure you have committed or safely saved any work you want to keep.
+```bash
+git fetch upstream
+```
 
-**Important:** The reset command below replaces your local `main` branch with the upstream version. Do not use it on a branch containing work you have not saved. Keep your pull request work on separate branches.
+Switch to your local main branch:
 
-1. Switch to your `main` branch:
+```bash
+git checkout main
+```
 
-   ```bash
-   git checkout main
-   ```
+Update it with the latest upstream changes:
 
-2. Fetch the latest changes from the upstream repository:
+```bash
+git pull upstream main
+```
 
-   ```bash
-   git fetch upstream
-   ```
+Push the updated main branch to your fork:
 
-3. Update your local `main` branch:
-
-   ```bash
-   git reset --hard upstream/main
-   ```
-
-4. Push the updated `main` branch to your fork:
-
-   ```bash
-   git push origin main --force-with-lease
-   ```
-
-5. Verify that your local branch matches upstream:
-
-   ```bash
-   git diff upstream/main
-   ```
-
-If the command produces no output, there are no differences between the two branches.
+```bash
+git push origin main
+```
 
 ## Update Your Local Clone
 
-After synchronizing your fork, make sure your local repository is using the latest changes.
+After updating your main branch, update your local feature branch.
 
-1. Check your current branch and working-tree status:
-
-   ```bash
-   git status
-   ```
-
-2. Switch to `main`:
-
-   ```bash
-   git checkout main
-   ```
-
-3. Fetch the latest upstream changes:
-
-   ```bash
-   git fetch upstream
-   ```
-
-4. Update your local `main` branch:
-
-   ```bash
-   git reset --hard upstream/main
-   ```
-
-5. Confirm that your local branch is up to date:
-
-   ```bash
-   git status
-   ```
-
-You can now create a new working branch for your next contribution:
+Switch to your feature branch:
 
 ```bash
-git checkout -b fix/your-contribution
+git checkout your-branch-name
 ```
 
-Replace `fix/your-contribution` with a short, descriptive branch name.
+Rebase it onto the updated main branch:
+
+```bash
+git rebase main
+```
+
+Replace `your-branch-name` with the name of your feature branch.
+
+If you have not created a feature branch yet, create one from the updated main branch:
+
+```bash
+git checkout main
+git checkout -b your-branch-name
+```
 
 ## Handle Merge Conflicts
 
-Merge conflicts can occur when changes in your branch overlap with changes made in the upstream repository.
+A rebase may produce conflicts when your changes overlap with changes from the latest upstream updates.
 
-If a maintainer requests that you update your pull request branch using a rebase, follow these steps:
+To resolve conflicts:
 
-1. Fetch the latest upstream changes:
-
-   ```bash
-   git fetch upstream
-   ```
-
-2. Switch to your pull request branch:
+1. Check which files have conflicts:
 
    ```bash
-   git checkout your-branch-name
+   git status
    ```
 
-3. Rebase your branch onto upstream `main`:
+2. Open the affected files and resolve the conflict markers.
+3. Stage the resolved files:
 
    ```bash
-   git rebase upstream/main
+   git add .
    ```
 
-4. If Git reports conflicts, open the affected files and resolve the conflicting changes. Remove the conflict markers after deciding which changes to keep.
-
-5. Stage the resolved files:
-
-   ```bash
-   git add path/to/resolved-file
-   ```
-
-6. Continue the rebase:
+4. Continue the rebase:
 
    ```bash
    git rebase --continue
    ```
 
-Repeat the resolution process if additional conflicts occur.
-
-If you need to cancel the rebase, run:
+If you need to cancel the rebase and return to the previous state:
 
 ```bash
 git rebase --abort
 ```
 
-After successfully completing the rebase, push your updated branch:
-
-```bash
-git push --force-with-lease origin your-branch-name
-```
-
-For more details, see the [merge conflict guide](/how-to-fix-merge-conflicts/).
+For more information, see the [How to Fix Merge Conflicts](/how-to-fix-merge-conflicts/) guide.
 
 ## Refresh Your Dependencies
 
-After updating your repository, check whether the project dependencies need to be refreshed.
-
-freeCodeCamp uses Node.js and pnpm to manage its development environment.
-
-1. Check the required Node.js version in the `.nvmrc` file.
-2. Check the required pnpm version in `package.json`.
-3. Select the required Node.js and pnpm versions.
-4. If the dependency lockfile or project dependencies have changed, install the locked dependencies:
-
-   ```bash
-   pnpm install --frozen-lockfile
-   ```
-
-Check the installed versions:
+After updating your local clone, install the project dependencies:
 
 ```bash
-node --version
-pnpm --version
+pnpm install --frozen-lockfile
 ```
 
-Avoid using `npm install` for this repository. Use pnpm and follow the versions specified by the project.
+This installs dependencies according to the lockfile.
+
+If you encounter dependency or installation problems, see the [Troubleshooting Development Issues](/troubleshooting-development-issues/) guide.
 
 ## Verify Your Development Setup
 
-After updating your repository and dependencies, run the relevant checks to make sure your development environment is working correctly.
-
-Run the following commands from the project directory:
+Run the following commands to check your development environment:
 
 ```bash
 pnpm lint
-```
-
-```bash
 pnpm check:astro
-```
-
-```bash
 pnpm test
 ```
 
-You can also start the development environment:
+You can start the local development server with:
 
 ```bash
 pnpm develop
 ```
 
-If the checks complete successfully and the development server starts, your environment is ready for further contributions.
-
-If you encounter problems, see the [development troubleshooting guide](/troubleshooting-development-issues/).
+Open the local URL displayed in your terminal to check that the documentation site works.
 
 ## Continue Contributing
 
-You are now ready to continue contributing to freeCodeCamp!
+Once your fork and local environment are up to date, you can continue working on issues and submitting pull requests.
 
-Before starting another contribution:
+Before submitting a pull request, review the [Basic Git Workflow](/basic-git-workflow/) and [How to Open a Pull Request](/how-to-open-a-pull-request/) guides.
 
-- Make sure your fork and local `main` branch are up to date.
-- Create a separate branch for each contribution.
-- Keep your changes focused on the issue you are working on.
-- Follow the project's [basic Git workflow](/basic-git-workflow/).
-- Follow the [pull request guidelines](/how-to-open-a-pull-request/).
-
-Welcome back, and happy contributing!
+Keeping your fork synchronized helps reduce merge conflicts and makes contributing easier.
