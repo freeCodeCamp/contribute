@@ -37,7 +37,7 @@ The freeCodeCamp.org community is possible thanks to thousands of kind volunteer
 
 Recent Contributions:
 
-![Alt](https://repobeats.axiom.co/api/embed/fa251dc26940513ed7a3bc2f01c3fe97c85dea84.svg 'Repobeats analytics image')
+![Repobeats contribution activity chart](https://repobeats.axiom.co/api/embed/fa251dc26940513ed7a3bc2f01c3fe97c85dea84.svg 'Repobeats analytics image')
 
 ### License
 
